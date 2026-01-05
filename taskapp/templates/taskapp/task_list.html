@@ -1,0 +1,93 @@
+{% extends 'taskapp/base.html' %}
+
+{% block title %}Tasks - TaskMate{% endblock %}
+
+{% block content %}
+<div class="filter-section">
+    <form method="get" class="row g-3">
+        <div class="col-md-5">
+            <label class="form-label" style="font-size: 0.9rem; color: #666;">Status</label>
+            <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All</option>
+                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>In Progress</option>
+                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label" style="font-size: 0.9rem; color: #666;">Priority</label>
+            <select name="priority" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All</option>
+                <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>Low</option>
+                <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>Medium</option>
+                <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>High</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label" style="font-size: 0.9rem; color: #666;">&nbsp;</label>
+            <a href="{% url 'task_list' %}" class="btn btn-sm btn-secondary d-block" style="font-size: 0.85rem;">Clear</a>
+        </div>
+    </form>
+</div>
+
+<div style="padding: 2rem;">
+    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem;">My Tasks</h2>
+
+    {% if tasks %}
+        <div class="row">
+            {% for task in tasks %}
+            <div class="col-md-6">
+                <div class="card task-card priority-{{ task.priority }}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 style="font-size: 1rem; margin: 0; {% if task.status == 'completed' %}opacity: 0.6; text-decoration: line-through;{% endif %}">
+                            {{ task.title }}
+                        </h5>
+                        {% if task.priority == 'high' %}
+                            <span class="badge bg-danger">High</span>
+                        {% elif task.priority == 'medium' %}
+                            <span class="badge bg-warning text-dark">Medium</span>
+                        {% else %}
+                            <span class="badge bg-success">Low</span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if task.description %}
+                        <p style="font-size: 0.9rem; color: #666; margin-bottom: 0.75rem;">{{ task.description|truncatewords:15 }}</p>
+                    {% endif %}
+                    
+                    <div style="margin-bottom: 0.75rem;">
+                        {% if task.status == 'pending' %}
+                            <span class="badge bg-secondary">Pending</span>
+                        {% elif task.status == 'in_progress' %}
+                            <span class="badge bg-primary">In Progress</span>
+                        {% else %}
+                            <span class="badge bg-success">Completed</span>
+                        {% endif %}
+                        
+                        {% if task.due_date %}
+                            <span class="badge bg-light text-dark" style="border: 1px solid #ddd;">{{ task.due_date }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="btn-group btn-group-sm" role="group">
+                        <a href="{% url 'task_update' task.pk %}" class="btn btn-outline-secondary" style="font-size: 0.85rem;">Edit</a>
+                        <form method="post" action="{% url 'task_toggle_status' task.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-secondary" style="font-size: 0.85rem;">Toggle</button>
+                        </form>
+                        <a href="{% url 'task_delete' task.pk %}" class="btn btn-outline-danger" style="font-size: 0.85rem;">Delete</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <div style="font-size: 3rem; color: #ddd; margin-bottom: 1rem;">📋</div>
+            <h4 style="color: #999; font-weight: 500;">No tasks found</h4>
+            <p style="color: #999; font-size: 0.9rem;">Create your first task to get started</p>
+            <a href="{% url 'task_create' %}" class="btn btn-primary" style="margin-top: 1rem;">Create Task</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
